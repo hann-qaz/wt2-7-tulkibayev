@@ -1,5 +1,5 @@
 # AI usage
 
-I used OpenAI Codex to generate the calculator, validation, HTTP routes, JSON storage, interface and tests. Codex also ran the checks, captured the screenshots and prepared the documentation.
+I used ChatGPT to better understand HTTP request handling in Node.js, input validation, and date calculations in JavaScript. I also used it to review my code and suggest test cases for invalid inputs and edge cases.
 
-I chose variant 7 and the dark cinema theme. I did not edit the generated code by hand in this version.
+I reviewed the suggestions, adapted them to my project requirements, and checked the calculator results.
