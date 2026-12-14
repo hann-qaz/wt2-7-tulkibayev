@@ -64,6 +64,26 @@ routes.set('DELETE /api/history', async (req, res) => {
   res.end()
 })
 
+routes.set('GET /history', async (req, res) => {
+  const records = await storage.history()
+  sendHtml(res, 200, pages.history(records.slice(0, 10)))
+})
+
+routes.set('GET /api/history.csv', async (req, res) => {
+  const records = await storage.history()
+  const header = 'id,episodes,episodeLength,hoursPerDay,startDate,totalWatchTime,daysNeeded,finishDate,category,createdAt'
+  const rows = records.map(({ id, input, result, createdAt }) => {
+    return [id, input.episodes, input.episodeLength, input.hoursPerDay, input.startDate,
+      result.totalWatchTime, result.daysNeeded, result.finishDate, result.category, createdAt].join(',')
+  })
+
+  res.writeHead(200, {
+    'Content-Type': 'text/csv; charset=utf-8',
+    'Content-Disposition': 'attachment; filename="history.csv"'
+  })
+  res.end([header, ...rows].join('\r\n') + '\r\n')
+})
+
 routes.set('GET /about', (req, res) => {
   sendHtml(res, 200, pages.about())
 })
