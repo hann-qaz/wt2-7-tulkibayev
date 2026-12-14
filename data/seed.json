@@ -1,0 +1,20 @@
+[
+  {
+    "id": "a2c18ed4-d5c9-419d-b1d4-f765eb78f22b",
+    "name": "Tulkibayev Amirkhan",
+    "studentId": "250637",
+    "input": {
+      "episodes": 10,
+      "episodeLength": 45,
+      "hoursPerDay": 2,
+      "startDate": "2026-12-14"
+    },
+    "result": {
+      "totalWatchTime": "7:30",
+      "daysNeeded": 4,
+      "finishDate": "2026-12-17",
+      "category": "week"
+    },
+    "createdAt": "2026-12-14T12:00:00.000Z"
+  }
+]

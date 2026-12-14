@@ -1,0 +1,7 @@
+node_modules/
+.env
+uploads/
+.idea/
+.DS_Store
+data/history.json
+data/history.json.tmp
