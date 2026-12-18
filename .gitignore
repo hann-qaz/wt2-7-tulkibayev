@@ -5,3 +5,4 @@ uploads/
 .DS_Store
 data/history.json
 data/history.json.tmp
+data/shows.json.tmp
