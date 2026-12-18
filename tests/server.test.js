@@ -31,6 +31,7 @@ test('HTTP routes and JSON history in a temporary directory', async t => {
     await stop()
     await fs.rm(dir, { recursive: true, force: true })
   })
+  await fs.writeFile(path.join(dir, 'shows.json'), '[]')
   await start()
 
   async function request(route, status, method = 'GET', body) {
@@ -86,6 +87,20 @@ test('HTTP routes and JSON history in a temporary directory', async t => {
     assert.equal(latest.length, 1)
     assert.equal(latest[0].createdAt, data.calculatedAt)
     assert.equal(latest[0].input.episodes, 1)
+  })
+
+  await t.test('a saved show survives a server restart', async () => {
+    const form = new URLSearchParams({
+      title: 'Moon', year: '2009', type: 'movie', genres: 'Sci-Fi', status: 'plan'
+    })
+    const response = await fetch(base + '/shows', { method: 'POST', body: form, redirect: 'manual' })
+    assert.equal(response.status, 303)
+    const url = response.headers.get('location').split('?')[0]
+    await stop()
+    await start()
+    const show = await (await request('/api' + url, 200)).json()
+    assert.equal(show.title, 'Moon')
+    assert.deepEqual(show.genres, ['Sci-Fi'])
   })
 
   await t.test('parallel writes, ordering, limits, CSV and deletion', async () => {
