@@ -42,7 +42,8 @@ async function clear(req, res) {
 
 async function csv(req, res) {
   const text = await calculator.csv()
-  res.attachment('history.csv').type('text/csv').send(text)
+  res.set('Content-Disposition', 'attachment; filename="history.csv"')
+  res.type('text/csv').send(text)
 }
 
 module.exports = { calculate, history, clear, csv }

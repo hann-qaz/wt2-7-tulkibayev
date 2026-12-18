@@ -1,0 +1,157 @@
+const { test, before, beforeEach, after } = require('node:test')
+const assert = require('node:assert/strict')
+const fs = require('node:fs/promises')
+const path = require('node:path')
+const os = require('node:os')
+const request = require('supertest')
+const express = require('express')
+const validate = require('../middlewares/validate')
+
+let client
+let file
+let dir
+const movie = { title: 'The Martian', type: 'movie', year: 2015, genres: ['Drama', 'Sci-Fi'], status: 'done', rating: 8 }
+const initial = [
+  { ...movie, id: 'one' },
+  { ...movie, id: 'two', title: 'Dune', rating: 9, year: 2021 },
+  { ...movie, id: 'three', title: 'Dark', type: 'series', status: 'watching', year: 2017, rating: null }
+]
+
+before(async () => {
+  dir = await fs.mkdtemp(path.join(os.tmpdir(), 'shows-'))
+  file = path.join(dir, 'shows.json')
+  process.env.DATA_DIR = dir
+  client = request(require('../app'))
+})
+
+beforeEach(() => fs.writeFile(file, JSON.stringify(initial)))
+after(() => fs.rm(dir, { recursive: true, force: true }))
+
+test('list JSON is sorted by title', async () => {
+  const { body } = await client.get('/api/shows').expect(200)
+  assert.deepEqual(body.map(item => item.title), ['Dark', 'Dune', 'The Martian'])
+})
+
+test('search by title and genre ignores case', async () => {
+  const result = await client.get('/api/shows?q=MART').expect(200)
+  assert.equal(result.body[0].title, 'The Martian')
+  const genres = await client.get('/api/shows?q=sci-fi').expect(200)
+  assert.equal(genres.body.length, 3)
+})
+
+test('combine type and status filters with year order', async () => {
+  const { body } = await client.get('/api/shows?type=movie&status=done&sort=year&order=desc').expect(200)
+  assert.deepEqual(body.map(item => item.year), [2021, 2015])
+})
+
+test('unrated shows come last', async () => {
+  const { body } = await client.get('/api/shows?sort=rating&order=desc').expect(200)
+  assert.deepEqual(body.map(item => item.rating), [9, 8, null])
+})
+
+test('invalid filters and pagination return 400 on both interfaces', async () => {
+  for (const query of ['sort=id', 'order=up', 'status=x', 'type=film', 'page=0', 'limit=101', 'page=2.5', 'q=a&q=b']) {
+    await client.get('/api/shows?' + query).expect(400).expect('Content-Type', /json/)
+    await client.get('/shows?' + query).expect(400).expect('Content-Type', /html/)
+  }
+})
+
+test('pagination keeps filters and uses the correct offset', async () => {
+  const query = '?q=Drama&sort=year&order=asc&limit=1&page=2'
+  const { body } = await client.get('/api/shows' + query).expect(200)
+  assert.deepEqual(body.map(item => item.title), ['Dark'])
+  const page = await client.get('/shows' + query).expect(200)
+  assert.match(page.text, /q=Drama.*limit=1.*page=3/)
+  assert.match(page.text, /Previous/)
+})
+
+test('show by id returns one JSON object', async () => {
+  const { body } = await client.get('/api/shows/one').expect(200)
+  assert.deepEqual(body, initial[0])
+})
+
+test('missing id returns 404 on every route', async () => {
+  const { body } = await client.get('/api/shows/unknown').expect(404)
+  assert.deepEqual(body, { error: 'NotFound', message: 'Show not found' })
+  await client.get('/shows/x').expect(404)
+  await client.get('/shows/x/edit').expect(404)
+  await client.post('/shows/x').expect(404)
+  await client.post('/shows/x/delete').expect(404)
+})
+
+test('create, view, edit and delete through HTML forms', async () => {
+  await client.get('/shows/new').expect(200)
+  const data = { ...movie, title: 'Moon', genres: 'Drama, Mystery', rating: '' }
+  const created = await client.post('/shows').type('form').send(data).expect(303)
+  const location = created.headers.location
+  assert.match(location, /^\/shows\/[a-f0-9-]{36}\?msg=created$/)
+  await client.get(location).expect(200).expect(/Show created/)
+  const url = location.split('?')[0]
+  const first = (await client.get('/api' + url).expect(200)).body
+  assert.deepEqual(first.genres, ['Drama', 'Mystery'])
+  assert.equal(first.rating, null)
+  await client.get(url + '/edit').expect(200).expect(/value="Moon"/)
+  await client.post(url).type('form').send({ ...data, rating: 8.5 }).expect(303).expect('Location', url + '?msg=updated')
+  const saved = JSON.parse(await fs.readFile(file, 'utf8')).find(item => item.id === first.id)
+  assert.equal(saved.rating, 8.5)
+  assert.equal(saved.createdAt, first.createdAt)
+  assert.ok(saved.updatedAt >= saved.createdAt)
+  await client.post(url + '/delete').expect(303).expect('Location', '/shows?msg=deleted')
+  await client.get(url).expect(404)
+})
+
+test('create and edit return every field error and retain input', async () => {
+  for (const url of ['/shows', '/shows/one']) {
+    const { text } = await client.post(url).type('form').send({ title: 'Moon', year: 1850, rating: 11 }).expect(400)
+    assert.match(text, /value="Moon"/)
+    assert.equal(text.match(/<small>/g).length, 5)
+  }
+})
+
+test('reject invalid types, fractional years and blank genres', async () => {
+  await client.post('/shows').send({ ...movie, type: 'cartoon', genres: [' '], year: 2000.5, status: 'x' })
+    .expect(400).expect(/whole number/).expect(/at least one genre/)
+  await client.post('/shows').send({ ...movie, title: ' ', rating: 'NaN' }).expect(400)
+})
+
+test('duplicate detection ignores spacing and case, including on edit', async () => {
+  for (const url of ['/shows', '/shows/two']) {
+    await client.post(url).send({ ...movie, title: '  the   MARTIAN ' }).expect(409).expect(/already on your list/)
+  }
+  await client.post('/shows/one').send(movie).expect(303)
+  await client.post('/shows').send({ ...movie, year: 2020 }).expect(303)
+})
+
+test('concurrent duplicate posts only create one record', async () => {
+  const responses = await Promise.all([1, 2].map(() => client.post('/shows').send({ ...movie, title: 'Alien' })))
+  assert.deepEqual(responses.map(r => r.status).sort(), [303, 409])
+})
+
+test('script tags are printed as text on each page', async () => {
+  const title = '<script>alert(1)</script>'
+  const created = await client.post('/shows').send({ ...movie, title }).expect(303)
+  const url = created.headers.location.split('?')[0]
+  for (const route of ['/shows', url, url + '/edit']) {
+    const { text } = await client.get(route).expect(200)
+    assert.ok(!text.includes(title))
+    assert.ok(text.includes('&lt;script&gt;alert(1)&lt;/script&gt;'))
+  }
+})
+
+test('invalid JSON file gives generic errors', async t => {
+  const log = t.mock.method(console, 'error', () => {})
+  await fs.writeFile(file, '{broken')
+  await client.get('/api/shows').expect(500, { error: 'Internal server error' })
+  const result = await client.get('/shows').expect(500)
+  assert.doesNotMatch(result.text, /SyntaxError|shows.json/)
+  assert.match(log.mock.calls[0].arguments[0], /SyntaxError/)
+})
+
+test('date schema rejects an impossible date and accepts a leap day', async () => {
+  const app = express()
+  app.use(express.json())
+  app.post('/api/date', validate({ date: { type: 'date', required: true } }), (req, res) => res.json(req.validated))
+  app.use(require('../middlewares/error-handler'))
+  await request(app).post('/api/date').send({ date: '2026-02-29' }).expect(400)
+  await request(app).post('/api/date').send({ date: '2028-02-29' }).expect(200, { date: '2028-02-29' })
+})
