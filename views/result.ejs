@@ -1,0 +1,16 @@
+<%- include('partials/header', { title: 'Your watch plan', active: 'Calculator' }) %>
+<section class="panel summary">
+  <div class="row">
+    <h1>Your watch plan</h1>
+    <span class="badge <%= result.category %>"><%= result.category %></span>
+  </div>
+  <p><%= input.episodes %> × <%= input.episodeLength %> min · <%= input.hoursPerDay %> h/day · Start <%= input.startDate %></p>
+  <dl>
+    <div><dt>Total watch time (h:min)</dt><dd><%= result.totalWatchTime %></dd></div>
+    <div><dt>Days needed</dt><dd><%= result.daysNeeded %></dd></div>
+    <div><dt>Finish date</dt><dd><%= result.finishDate %></dd></div>
+  </dl>
+  <a class="button" href="/calculator">Calculate again</a>
+  <a class="secondary" href="/history">Last 10 calculations →</a>
+</section>
+<%- include('partials/footer') %>
