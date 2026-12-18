@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> | ReelTime</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="data:,">
+  <script src="/forms.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/"><span class="logo"></span>ReelTime</a>
+    <nav>
+      <% for (const [url, label] of [['/shows', 'Watchlist'], ['/calculator', 'Calculator'], ['/history', 'History'], ['/about', 'About']]) { %>
+        <a href="<%= url %>" <% if (active === label) { %>aria-current="page"<% } %>><%= label %></a>
+      <% } %>
+    </nav>
+  </header>
+  <main>

@@ -1,0 +1,22 @@
+<%- include('../partials/header', { title: show.title, active: 'Watchlist' }) %>
+<section class="panel summary">
+  <div class="row">
+    <a href="/shows">← Watchlist</a>
+    <span class="badge <%= show.status %>"><%= show.status %></span>
+  </div>
+  <% if (message) { %><p role="status"><%= message %></p><% } %>
+  <h1 class="show-title"><%= show.title %></h1>
+  <dl>
+    <div><dt>Type</dt><dd><%= show.type === 'movie' ? 'Movie' : 'TV series' %></dd></div>
+    <div><dt>Release year</dt><dd><%= show.year %></dd></div>
+    <div><dt>Genres</dt><dd><%= show.genres.join(', ') %></dd></div>
+    <div><dt>Rating</dt><dd class="score"><%= show.rating == null ? 'Unrated' : '★ ' + show.rating + '/10' %></dd></div>
+  </dl>
+  <div class="actions">
+    <a class="button" href="/shows/<%= show.id %>/edit">Edit</a>
+    <form action="/shows/<%= show.id %>/delete" method="post" class="delete">
+      <button class="ghost" type="submit">Delete</button>
+    </form>
+  </div>
+</section>
+<%- include('../partials/footer') %>

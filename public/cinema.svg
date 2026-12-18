@@ -1,0 +1,38 @@
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 186" aria-hidden="true">
+      <defs>
+        <linearGradient id="slate" x2="0.6" y2="1">
+          <stop stop-color="#49495b"/><stop offset="1" stop-color="#202027"/>
+        </linearGradient>
+        <linearGradient id="red" x2="0.7" y2="1">
+          <stop stop-color="#ff6465"/><stop offset="1" stop-color="#dc1536"/>
+        </linearGradient>
+        <pattern id="stripes" width="40" height="20" patternUnits="userSpaceOnUse">
+          <rect width="40" height="20" fill="#262631"/><path d="M0 20 18 0h20L20 20" fill="#e8e6e2"/>
+        </pattern>
+        <g id="spark"><path d="M0-9Q1-1 8 0 1 1 0 9-1 1-8 0-1-1 0-9" fill="#ffba69"/></g>
+        <g id="corn" fill="#ffd27a" stroke="#ed974c" stroke-width="1.5">
+          <path d="M-11 0Q-13-9-5-8Q1-17 7-8Q17-6 11 3Q12 12 2 10Q-8 15-9 6Q-17 4-11 0"/>
+          <path d="M-8 0Q-6-6-2-5Q3-11 6-4L1-1Q-2 5-8 0" fill="#fff2bd" stroke="none"/>
+        </g>
+      </defs>
+      <ellipse cx="183" cy="165" rx="167" ry="10" fill="#07070a" opacity=".7"/>
+      <use href="#spark" x="54" y="69"/><use href="#spark" x="133" y="30"/>
+      <use href="#spark" x="349" y="110"/><use href="#spark" x="298" y="25"/>
+      <g transform="translate(154 57) rotate(8)">
+        <rect width="151" height="92" rx="9" fill="url(#slate)" stroke="#686676"/>
+        <rect width="151" height="19" rx="3" fill="url(#stripes)"/>
+        <rect y="-19" width="151" height="19" rx="3" fill="url(#stripes)" transform="rotate(-22)"/>
+        <circle cx="6" cy="1" r="6" fill="#aaa9b2"/>
+        <path d="M66 39Q66 35 70 37L98 53Q102 56 98 59L70 75Q66 77 66 73" fill="url(#red)"/>
+      </g>
+      <g transform="translate(64 76) rotate(-10)">
+        <use href="#corn" x="16" y="0"/><use href="#corn" x="37" y="-10"/>
+        <use href="#corn" x="55" y="-17"/><use href="#corn" x="77" y="-8"/>
+        <use href="#corn" x="90" y="3"/><use href="#corn" x="27" y="7"/>
+        <use href="#corn" x="50" y="3"/><use href="#corn" x="70" y="5"/>
+        <path d="M0 9H107L92 96H15Z" fill="url(#red)"/>
+        <path d="M13 10L26 96H39L32 10M44 10L47 96H60L63 10M75 10L68 96H81L94 10" fill="#ffe9c9"/>
+        <rect x="-3" y="5" width="113" height="10" rx="5" fill="#ff5362"/>
+      </g>
+      <use href="#corn" x="53" y="154"/><use href="#corn" x="321" y="155"/>
+    </svg>

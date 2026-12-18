@@ -1,0 +1,48 @@
+<% const title = id ? 'Edit Show' : 'Add Show' %>
+<%- include('../partials/header', { title, active: 'Watchlist' }) %>
+<% const genres = ['Action', 'Adventure', 'Animation', 'Comedy', 'Crime', 'Drama', 'Fantasy', 'Horror', 'Mystery', 'Sci-Fi', 'Thriller'] %>
+<% const selected = [values.genres || []].flat().map(String) %>
+<form class="panel summary editor" action="<%= id ? '/shows/' + id : '/shows' %>" method="post">
+  <div class="row">
+    <h1><%= title %></h1>
+    <a href="<%= id ? '/shows/' + id : '/shows' %>">Cancel</a>
+  </div>
+  <% if (Object.keys(errors).length) { %><p role="alert">Check the highlighted fields.</p><% } %>
+  <label>Title
+    <input name="title" required maxlength="200" pattern=".*\S.*" value="<%= values.title ?? '' %>">
+    <% if (errors.title) { %><small><%= errors.title %></small><% } %>
+  </label>
+  <div class="pair">
+    <% for (const field of ['type', 'status']) { %>
+      <label><%= field === 'type' ? 'Type' : 'Status' %>
+        <select name="<%= field %>" required>
+          <option value="">Choose <%= field %></option>
+          <% for (const choice of schema[field].options) { %>
+            <option value="<%= choice %>" <% if (choice === values[field]) { %>selected<% } %>><%= choice %></option>
+          <% } %>
+        </select>
+        <% if (errors[field]) { %><small><%= errors[field] %></small><% } %>
+      </label>
+    <% } %>
+    <label>Year
+      <input name="year" type="number" required min="<%= schema.year.min %>" max="<%= schema.year.max %>" step="1" value="<%= values.year ?? '' %>">
+      <% if (errors.year) { %><small><%= errors.year %></small><% } %>
+    </label>
+    <label>Rating (optional)
+      <input name="rating" type="number" min="1" max="10" step="any" value="<%= values.rating ?? '' %>">
+      <% if (errors.rating) { %><small><%= errors.rating %></small><% } %>
+    </label>
+  </div>
+  <fieldset>
+    <legend>Genres (choose at least one)</legend>
+    <% for (const genre of genres) { %>
+      <label><input type="checkbox" name="genres" value="<%= genre %>" <%= selected.includes(genre) ? 'checked' : '' %>><%= genre %></label>
+    <% } %>
+    <label>Other genres (separate with commas)
+      <input name="genres" value="<%= selected.filter(g => !genres.includes(g)).join(', ') %>">
+    </label>
+    <% if (errors.genres) { %><small><%= errors.genres %></small><% } %>
+  </fieldset>
+  <button class="button" type="submit"><%= id ? 'Save Changes' : 'Add Show' %></button>
+</form>
+<%- include('../partials/footer') %>

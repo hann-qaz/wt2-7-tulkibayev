@@ -1,0 +1,26 @@
+<%- include('../partials/header', { title: 'Watchlist', active: 'Watchlist' }) %>
+<section class="catalog">
+  <div class="row">
+    <h1>My watchlist</h1>
+    <a class="button compact" href="/shows/new">+ Add Show</a>
+  </div>
+  <% if (message) { %><p role="status"><%= message %></p><% } %>
+  <div class="cards">
+    <% for (const show of items) { %>
+      <article>
+        <div class="row">
+          <span class="badge <%= show.status %>"><%= show.status %></span>
+          <span class="score"><%= show.rating == null ? 'Unrated' : '★ ' + show.rating + '/10' %></span>
+        </div>
+        <h2><a href="/shows/<%= show.id %>"><%= show.title %></a></h2>
+        <p class="meta"><%= show.type === 'series' ? 'TV series' : 'Movie' %> · <%= show.year %></p>
+        <p><%= show.genres.join(' · ') %></p>
+        <a class="details" href="/shows/<%= show.id %>">View Details →</a>
+      </article>
+    <% } %>
+  </div>
+  <% if (!items.length) { %>
+    <p>No shows found. <a href="/shows">Clear filters</a></p>
+  <% } %>
+</section>
+<%- include('../partials/footer') %>
