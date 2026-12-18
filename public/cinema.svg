@@ -1,9 +1,4 @@
-<div class="calculator">
-  <section class="intro">
-    <div class="eyebrow">Movie &amp; TV Watchlist</div>
-    <h1>Binge Time<br>Calculator<span>.</span></h1>
-    <p>Find out how long a series will take<br>and when you’ll finish watching.</p>
-    <svg class="cinema" viewBox="0 0 390 186" aria-hidden="true">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 186" aria-hidden="true">
       <defs>
         <linearGradient id="slate" x2="0.6" y2="1">
           <stop stop-color="#49495b"/><stop offset="1" stop-color="#202027"/>
@@ -41,40 +36,3 @@
       </g>
       <use href="#corn" x="53" y="154"/><use href="#corn" x="321" y="155"/>
     </svg>
-  </section>
-  <form class="panel" action="/calculate" method="post">
-    <h2>Viewing details</h2>
-    {{alert}}
-    <label>Episodes
-      <span class="field">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 4v16M17 4v16M3 9h4m-4 6h4m10-6h4m-4 6h4"/></svg>
-        <input name="episodes" type="number" required min="1" max="10000" step="1" placeholder="10" value="{{episodes}}">
-      </span>
-      {{episodesError}}
-    </label>
-    <label>Episode length
-      <span class="field">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-        <input name="episodeLength" type="number" required min="1" max="600" step="1" placeholder="45" value="{{episodeLength}}">
-        <span>min</span>
-      </span>
-      {{episodeLengthError}}
-    </label>
-    <label>Hours per day
-      <span class="field">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12M6 21h12M7 3v4l10 10v4M17 3v4L7 17v4M8 7h8"/></svg>
-        <input name="hoursPerDay" type="number" required min="0.25" max="24" step="0.25" placeholder="2" value="{{hoursPerDay}}">
-        <span>hrs</span>
-      </span>
-      {{hoursPerDayError}}
-    </label>
-    <label>Start date
-      <span class="field">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>
-        <input name="startDate" type="date" required min="0001-01-01" max="9999-12-31" value="{{startDate}}">
-      </span>
-      {{startDateError}}
-    </label>
-    <button class="button" type="submit"><span class="play"></span>Calculate watch time</button>
-  </form>
-</div>

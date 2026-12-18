@@ -1,0 +1,22 @@
+<%- include('partials/header', { title: 'History', active: 'History' }) %>
+<section class="panel summary">
+  <div class="row">
+    <h1>Last 10 calculations</h1>
+    <a href="/api/history.csv">Download CSV ↓</a>
+  </div>
+  <% if (!records.length) { %><p>No calculations yet.</p><% } %>
+  <ol>
+    <% for (const { input, result } of records) { %>
+      <li>
+        <div class="row">
+          <strong><%= input.episodes %> × <%= input.episodeLength %> min</strong>
+          <span class="badge <%= result.category %>"><%= result.category %></span>
+        </div>
+        <p><%= input.hoursPerDay %> h/day · <%= result.totalWatchTime %> total (h:min) · <%= result.daysNeeded %> <%= result.daysNeeded === 1 ? 'day' : 'days' %></p>
+        <p><%= input.startDate %> → <%= result.finishDate %></p>
+      </li>
+    <% } %>
+  </ol>
+  <a class="button" href="/calculator">Calculate again</a>
+</section>
+<%- include('partials/footer') %>

@@ -2,7 +2,7 @@ const fs = require('node:fs/promises')
 const path = require('node:path')
 const { randomUUID } = require('node:crypto')
 
-const directory = path.join(__dirname, '../data')
+const directory = process.env.DATA_DIR || path.join(__dirname, '../data')
 const file = path.join(directory, 'history.json')
 let queue = Promise.resolve()
 

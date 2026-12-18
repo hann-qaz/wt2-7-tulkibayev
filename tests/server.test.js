@@ -6,15 +6,15 @@ const path = require('node:path')
 const { spawn } = require('node:child_process')
 const { once } = require('node:events')
 
-test('HTTP routes and JSON history in a temporary copy', async t => {
+test('HTTP routes and JSON history in a temporary directory', async t => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'reeltime-'))
-  const file = path.join(dir, 'data/history.json')
+  const file = path.join(dir, 'history.json')
   let child
   let base
   let log = ''
 
   async function start() {
-    child = spawn(process.execPath, ['server.js'], { cwd: dir, env: { ...process.env, PORT: '0' } })
+    child = spawn(process.execPath, [path.join(__dirname, '../server.js')], { env: { ...process.env, DATA_DIR: dir, PORT: '0' } })
     child.stdout.on('data', chunk => { log += chunk })
     const [message] = await once(child.stdout, 'data')
     base = message.toString().trim().split(' ').pop()
@@ -31,9 +31,7 @@ test('HTTP routes and JSON history in a temporary copy', async t => {
     await stop()
     await fs.rm(dir, { recursive: true, force: true })
   })
-  for (const name of ['server.js', 'lib', 'public']) {
-    await fs.cp(path.join(__dirname, '..', name), path.join(dir, name), { recursive: true })
-  }
+  await fs.writeFile(path.join(dir, 'shows.json'), '[]')
   await start()
 
   async function request(route, status, method = 'GET', body) {
@@ -89,6 +87,20 @@ test('HTTP routes and JSON history in a temporary copy', async t => {
     assert.equal(latest.length, 1)
     assert.equal(latest[0].createdAt, data.calculatedAt)
     assert.equal(latest[0].input.episodes, 1)
+  })
+
+  await t.test('a saved show survives a server restart', async () => {
+    const form = new URLSearchParams({
+      title: 'Moon', year: '2009', type: 'movie', genres: 'Sci-Fi', status: 'plan'
+    })
+    const response = await fetch(base + '/shows', { method: 'POST', body: form, redirect: 'manual' })
+    assert.equal(response.status, 303)
+    const url = response.headers.get('location').split('?')[0]
+    await stop()
+    await start()
+    const show = await (await request('/api' + url, 200)).json()
+    assert.equal(show.title, 'Moon')
+    assert.deepEqual(show.genres, ['Sci-Fi'])
   })
 
   await t.test('parallel writes, ordering, limits, CSV and deletion', async () => {

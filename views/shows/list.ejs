@@ -1,0 +1,50 @@
+<%- include('../partials/header', { title: 'Watchlist', active: 'Watchlist' }) %>
+<section class="catalog">
+  <div class="row">
+    <h1>My watchlist</h1>
+    <a class="button compact" href="/shows/new">+ Add Show</a>
+  </div>
+  <% if (message) { %><p role="status"><%= message %></p><% } %>
+  <form class="filters" method="get" action="/shows">
+    <label>Search
+      <input type="search" name="q" value="<%= filters.q %>" placeholder="Title or genre">
+    </label>
+    <% for (const [key, choices] of Object.entries(options)) { %>
+      <label><%= key === 'sort' ? 'Sort by' : key %>
+        <select name="<%= key %>">
+          <% for (const choice of choices) { %>
+            <option value="<%= choice %>" <% if (filters[key] === choice) { %>selected<% } %>><%= choice || 'All' %></option>
+          <% } %>
+        </select>
+      </label>
+    <% } %>
+    <input type="hidden" name="limit" value="<%= limit %>">
+    <button class="button compact">Apply</button>
+  </form>
+  <div class="row count"><span><%= count %> <%= count === 1 ? 'result' : 'results' %></span><a href="/shows">Reset filters</a></div>
+  <div class="cards">
+    <% for (const show of items) { %>
+      <article>
+        <div class="row">
+          <span class="badge <%= show.status %>"><%= show.status %></span>
+          <span class="score"><%= show.rating == null ? 'Unrated' : '★ ' + show.rating + '/10' %></span>
+        </div>
+        <h2><a href="/shows/<%= show.id %>"><%= show.title %></a></h2>
+        <p class="meta"><%= show.type === 'series' ? 'TV series' : 'Movie' %> · <%= show.year %></p>
+        <p><%= show.genres.join(' · ') %></p>
+        <a class="details" href="/shows/<%= show.id %>">View Details →</a>
+      </article>
+    <% } %>
+  </div>
+  <% if (!items.length) { %>
+    <p>No shows found. <a href="/shows">Clear filters</a></p>
+  <% } %>
+  <% if (pages > 1 || page > 1) { %>
+    <div class="paging">
+      <% if (page > 1) { %><a href="<%= link(page - 1) %>">← Previous</a><% } %>
+      <% if (page <= pages) { %><span>Page <%= page %> of <%= pages %></span><% } %>
+      <% if (page < pages) { %><a href="<%= link(page + 1) %>">Next →</a><% } %>
+    </div>
+  <% } %>
+</section>
+<%- include('../partials/footer') %>

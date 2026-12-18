@@ -1,16 +1,24 @@
-# ReelTime — Binge Time Calculator
+# ReelTime
 
-**Variant 7 · Movie and TV Watchlist**
+## Project description
 
-Web Technologies 2 (Back End), Assignment 1
+ReelTime is a watchlist for movies and TV series. It also includes the binge time calculator from Assignment 1. The server renders pages with EJS and stores records in JSON files.
 
-Tulkibayev Amirkhan · Student ID 250637
+## Student information
 
-ReelTime estimates how long it takes to finish a series. Enter the episode count, the length of one episode, your daily viewing time and the start date. The calculator returns the total watch time, the number of days, the finish date and a category.
+| Field | Value |
+| --- | --- |
+| Student | Tulkibayev Amirkhan |
+| Student ID | 250637 |
+| Course | Web Technologies 2 (Back End) |
+| Assignment | 2. Web Application Architecture with Express |
+| Variant | 7. Movie and TV Watchlist |
 
-## Run locally
+## Technologies
 
-The project uses Node.js 24 and npm. All modules come with Node.js.
+Node.js 24, npm, Express 5, EJS, HTML, CSS and JavaScript. The project uses CommonJS modules. Supertest is a development dependency for HTTP tests.
+
+## Installation and running
 
 ```sh
 git clone https://github.com/hann-qaz/wt2-7-tulkibayev.git
@@ -20,110 +28,148 @@ npm test
 npm start
 ```
 
-Open [localhost:3000](http://localhost:3000). For development, `npm run dev` restarts the server when a source file changes.
+Open [ReelTime](http://localhost:3000) and select **Open watchlist**. The project includes 12 shows. For development, `npm run dev` restarts the server when a source file changes.
 
-`PORT` is the only environment variable. It defaults to `3000`. To run on another port in macOS or Linux, use `PORT=4000 npm start`. The sample value is in `.env.example`. No configuration file is required.
+## Environment variables
 
-## Calculation
-
-| Field | Accepted values |
-| --- | --- |
-| `episodes` | 1 to 10000 whole episodes |
-| `episodeLength` | 1 to 600 whole minutes |
-| `hoursPerDay` | 0.25 to 24 hours in steps of 0.25 |
-| `startDate` | Calendar date in YYYY-MM-DD format |
-
-Ten episodes of 45 minutes take 450 minutes, or 7 hours and 30 minutes. With two hours a day, the first three days cover 360 minutes. The last 90 minutes fall on day four. Starting on December 14, 2026 gives a finish date of December 17.
-
-| Category | Days needed |
-| --- | --- |
-| weekend | 1–2 |
-| week | 3–7 |
-| long run | 8 or more |
-
-The categories depend on the duration, regardless of the day of the week.
-
-## Endpoints
-
-| Method | Path | Response |
+| Variable | Default | Purpose |
 | --- | --- | --- |
-| GET | `/` | Calculator form |
-| GET | `/style.css` | Stylesheet |
-| POST | `/calculate` | HTML result from a URL-encoded form |
-| GET | `/api/calculate` | JSON result using the four query parameters |
-| GET | `/api/history` | Newest records first, with optional `limit` from 1 to 100, default 20 |
-| DELETE | `/api/history` | Clears all records and returns 204 with an empty body |
-| GET | `/history` | Last 10 calculations as HTML |
-| GET | `/api/history.csv` | All records as a CSV download |
+| `PORT` | `3000` | HTTP port |
+| `DATA_DIR` | `data` in the project | Folder containing `shows.json` and the calculation history |
+
+Both settings are optional. Example values are in `.env.example`. The app reads variables from the process environment. On macOS and Linux, `PORT=4000 npm start` runs the server on port 4000.
+
+## Project structure
+
+| Location | Responsibility |
+| --- | --- |
+| `app.js` | Configures and exports the Express app |
+| `server.js` | Starts the HTTP server |
+| `routes/` | Connects paths and methods to middleware and controllers |
+| `controllers/` | Reads requests and sends pages, redirects or JSON |
+| `services/` | Checks duplicates, filters and sorts shows, runs the calculator |
+| `models/` | Reads and writes JSON files |
+| `middlewares/` | Logs requests, checks forms, finds shows by ID and handles errors |
+| `views/` | EJS pages with a shared header and footer |
+| `public/` | Styles, illustration and browser form checks |
+| `lib/` | Show schema and the original calculator and input checks |
+| `data/` | Watchlist, sample calculation and local history |
+| `tests/` | Calculator, validation, API and browser route tests |
+
+## Features
+
+Add a movie or series, open its details, edit its status or rating and delete it after confirmation. Each record has a UUID and creation and update timestamps. Changes are saved in `data/shows.json`.
+
+The calculator accepts the number of episodes, episode length in minutes, hours per day and a start date. Ten episodes of 45 minutes take 7 hours and 30 minutes. At two hours per day the show takes four days, counting the start date. Successful calculations are saved in `data/history.json`. The server creates the history file on first use.
+
+## Page routes
+
+| Method | Path | Result |
+| --- | --- | --- |
+| GET | `/` | Home |
+| GET | `/shows` | Watchlist with filters and pagination |
+| GET | `/shows/new` | Empty form |
+| POST | `/shows` | Create and redirect to details |
+| GET | `/shows/:id` | Show details |
+| GET | `/shows/:id/edit` | Filled form |
+| POST | `/shows/:id` | Update and redirect to details |
+| POST | `/shows/:id/delete` | Delete and redirect to the list |
+| GET | `/calculator` | Calculator form or result for a query |
+| POST | `/calculate` | Calculate from form fields |
+| GET | `/history` | Last 10 calculations |
 | GET | `/about` | Project and student details |
 
-Both calculation routes save successful results. The server creates `data/history.json` on first use. Each record contains a UUID, the input, the result and a UTC timestamp. [The example record](data/seed.json) is separate so a fresh installation starts with an empty history.
+Successful watchlist changes return HTTP 303. The next page displays a confirmation message.
 
-## Examples
+## API endpoints
+
+| Method | Path | Result |
+| --- | --- | --- |
+| GET | `/api/shows` | JSON array of matching shows |
+| GET | `/api/shows/:id` | One show as JSON |
+| GET | `/api/calculate` | Input, result and calculation time |
+| GET | `/api/history` | Newest calculations first, default 20, limit 1 to 100 |
+| GET | `/api/history.csv` | All calculations as a CSV download |
+| DELETE | `/api/history` | Clear calculator history and return 204 |
+
+## Search, filters and sorting
+
+Both watchlist routes accept the same query parameters.
+
+| Parameter | Accepted values |
+| --- | --- |
+| `q` | Part of a title or genre, ignoring case |
+| `type` | `movie` or `series` |
+| `status` | `plan`, `watching`, `done` or `dropped` |
+| `sort` | `title` (default), `year` or `rating` |
+| `order` | `asc` (default) or `desc` |
+| `page` | Positive integer, starting at 1 |
+| `limit` | 1 to 100, default 6 when paginating |
+
+The list shows six cards per page by default. Previous and Next keep the filters. The API returns all matches unless `page` or `limit` is supplied. Unrated shows appear last when sorting by rating.
 
 ```sh
+curl 'http://localhost:3000/api/shows?q=Drama&type=series&sort=rating&order=desc'
+curl 'http://localhost:3000/api/shows?status=done&page=1&limit=2'
 curl 'http://localhost:3000/api/calculate?episodes=10&episodeLength=45&hoursPerDay=2&startDate=2026-12-14'
 ```
 
-```json
-{
-  "input": {
-    "episodes": 10,
-    "episodeLength": 45,
-    "hoursPerDay": 2,
-    "startDate": "2026-12-14"
-  },
-  "result": {
-    "totalWatchTime": "7:30",
-    "daysNeeded": 4,
-    "finishDate": "2026-12-17",
-    "category": "week"
-  },
-  "calculatedAt": "2026-12-14T16:01:18.206Z"
-}
-```
+## Business rule
+
+A title, type and release year must form a unique combination. The service ignores letter case and extra spaces in the title. Adding `DARK` as a 2017 series when `Dark` already exists returns 409 with a message on the form. Editing that same record is allowed.
+
+## Validation
+
+The title must contain 1 to 200 characters after trimming. The year must be a whole number from 1888 through next year. Type and status use the options above. Select at least one genre or enter custom genres separated by commas. Rating is optional and accepts numbers from 1 to 10.
+
+Invalid input returns 400 with all field errors and the submitted values. Missing shows return 404. Unexpected server errors return a generic 500 response. EJS escapes user input before displaying it.
+
+## Testing
+
+`npm test` uses `node:test` and Supertest. The tests run against temporary data. They cover the original calculator, CRUD operations, validation, duplicate requests, sorting, pagination, HTML escaping, errors and persistence after a restart.
+
+To reproduce a form error without browser validation, send this request.
 
 ```sh
-curl 'http://localhost:3000/api/history?limit=5'
-curl -i -d 'episodes=0&episodeLength=45&hoursPerDay=25&startDate=2026-12-14' http://localhost:3000/calculate
+curl -i -d 'title=Moon&type=movie&year=1850&status=plan&genres=Drama' http://localhost:3000/shows
 ```
-
-The second request returns an HTML page with status 400 and both field errors. The API returns validation errors as JSON.
-
-```json
-{
-  "error": "ValidationError",
-  "details": {
-    "episodes": "Episodes must be between 1 and 10000.",
-    "hoursPerDay": "Hours per day must be between 0.25 and 24."
-  }
-}
-```
-
-Bodies larger than 10 KB return 413. Unknown paths return 404. An unsupported method on a known path returns 405 with an `Allow` header. If the history file is damaged, the server logs the error and returns 500 without overwriting the file.
 
 ## Decisions
 
-The calculator uses minutes so a 15-minute viewing slot stays exact. Episodes can be split across days, and any remaining minutes count as one more day. The start date counts as day one, so the calculator adds one fewer day than the duration using UTC calendar dates. A route map keeps method checks in one place. A promise queue lets one request finish updating the history file before another reads it.
-
-## Tests
-
-`npm test` runs the built-in Node.js test runner. The tests cover the three categories, date changes, invalid fields, HTTP responses, parallel requests, restart persistence, CSV export and damaged history. HTTP tests use a temporary directory and a separate port.
+Express setup is separate from the server so tests can import the app directly. The HTML pages and API use the same controllers and services to keep their results consistent. Each repository queues writes so simultaneous updates cannot overwrite each other. The duplicate check runs inside that queue. A 303 redirect after a successful watchlist change lets the browser refresh the result without repeating the form submission.
 
 ## Screenshots
 
+### Home
+
+![ReelTime home](screenshots/a2/home.jpg)
+
+### Filtered watchlist
+
+![Drama series sorted by rating](screenshots/a2/shows.jpg)
+
+### Show details
+
+![Dark and its genres, status and rating](screenshots/a2/details.jpg)
+
+### Form errors
+
+![Invalid year and rating with missing genres](screenshots/a2/error.jpg)
+
+### Missing show
+
+![HTTP 404 for an unknown show](screenshots/a2/missing.jpg)
+
+### Escaping test
+
+The test title `<script>alert(1)</script>` appeared as text. The browser displayed no alert.
+
+![Escaped title on the details page](screenshots/a2/xss.jpg)
+
 ### Calculator
 
-![Calculator form with ten episodes](screenshots/form.jpg)
-
-### Result
-
-![Four-day viewing plan](screenshots/result.jpg)
-
-### Validation error
-
-![HTTP 400 with two invalid fields](screenshots/error.jpg)
+![Binge time calculator](screenshots/a2/calculator.jpg)
 
 ### Postman
 
-![GET request and 200 OK JSON response in Postman](screenshots/postman.jpg)
+![Postman response for Interstellar](screenshots/a2/postman.jpg)

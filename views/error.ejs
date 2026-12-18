@@ -1,0 +1,7 @@
+<%- include('partials/header', { title: 'Error ' + status, active: '' }) %>
+<section class="panel summary">
+  <div class="eyebrow">Error <%= status %></div>
+  <h1><%= message %></h1>
+  <a class="button" href="/shows">Back to watchlist</a>
+</section>
+<%- include('partials/footer') %>
