@@ -1,0 +1,175 @@
+[
+  {
+    "id": "dac22846-5315-43ba-9838-53567497aa0f",
+    "title": "Interstellar",
+    "type": "movie",
+    "year": 2014,
+    "genres": [
+      "Sci-Fi",
+      "Drama"
+    ],
+    "status": "done",
+    "rating": 10,
+    "createdAt": "2026-12-14T10:00:00.000Z",
+    "updatedAt": "2026-12-14T10:00:00.000Z",
+    "addedBy": "Tulkibayev Amirkhan, Student ID 250637"
+  },
+  {
+    "id": "364c4139-bc6b-42a6-8dff-c86674336be3",
+    "title": "Breaking Bad",
+    "type": "series",
+    "year": 2008,
+    "genres": [
+      "Crime",
+      "Drama"
+    ],
+    "status": "watching",
+    "rating": 9,
+    "createdAt": "2026-12-14T10:01:00.000Z",
+    "updatedAt": "2026-12-14T10:01:00.000Z"
+  },
+  {
+    "id": "132aaf3f-f157-46c2-9e1c-c49ad38b5aaf",
+    "title": "Dune: Part Two",
+    "type": "movie",
+    "year": 2024,
+    "genres": [
+      "Sci-Fi",
+      "Adventure"
+    ],
+    "status": "plan",
+    "rating": null,
+    "createdAt": "2026-12-14T10:02:00.000Z",
+    "updatedAt": "2026-12-14T10:02:00.000Z"
+  },
+  {
+    "id": "30df6714-fd0f-4acb-ab36-c50aa8d90932",
+    "title": "The Bear",
+    "type": "series",
+    "year": 2022,
+    "genres": [
+      "Comedy",
+      "Drama"
+    ],
+    "status": "watching",
+    "rating": 8,
+    "createdAt": "2026-12-14T10:03:00.000Z",
+    "updatedAt": "2026-12-14T10:03:00.000Z"
+  },
+  {
+    "id": "2911cd31-1ea9-4ade-aa24-d3dd004b3c08",
+    "title": "Spirited Away",
+    "type": "movie",
+    "year": 2001,
+    "genres": [
+      "Animation",
+      "Fantasy"
+    ],
+    "status": "done",
+    "rating": 9,
+    "createdAt": "2026-12-14T10:04:00.000Z",
+    "updatedAt": "2026-12-14T10:04:00.000Z"
+  },
+  {
+    "id": "0ed571dd-9e6a-4902-9bce-93c301899175",
+    "title": "Dark",
+    "type": "series",
+    "year": 2017,
+    "genres": [
+      "Sci-Fi",
+      "Mystery",
+      "Drama"
+    ],
+    "status": "done",
+    "rating": 9,
+    "createdAt": "2026-12-14T10:05:00.000Z",
+    "updatedAt": "2026-12-14T10:05:00.000Z"
+  },
+  {
+    "id": "10510535-7d4a-4f67-ab76-13ddf0f5e4e9",
+    "title": "Arrival",
+    "type": "movie",
+    "year": 2016,
+    "genres": [
+      "Sci-Fi",
+      "Drama"
+    ],
+    "status": "plan",
+    "rating": null,
+    "createdAt": "2026-12-14T10:06:00.000Z",
+    "updatedAt": "2026-12-14T10:06:00.000Z"
+  },
+  {
+    "id": "1ac40814-c60e-4357-bcf2-1ab7b808cd97",
+    "title": "Arcane",
+    "type": "series",
+    "year": 2021,
+    "genres": [
+      "Animation",
+      "Action",
+      "Drama"
+    ],
+    "status": "done",
+    "rating": 9,
+    "createdAt": "2026-12-14T10:07:00.000Z",
+    "updatedAt": "2026-12-14T10:07:00.000Z"
+  },
+  {
+    "id": "34c60369-9c00-40d6-82d4-1aff35116edc",
+    "title": "Tenet",
+    "type": "movie",
+    "year": 2020,
+    "genres": [
+      "Sci-Fi",
+      "Thriller"
+    ],
+    "status": "dropped",
+    "rating": 6,
+    "createdAt": "2026-12-14T10:08:00.000Z",
+    "updatedAt": "2026-12-14T10:08:00.000Z"
+  },
+  {
+    "id": "71a4a1b1-1e24-4a85-a16e-2aba94b324cd",
+    "title": "Severance",
+    "type": "series",
+    "year": 2022,
+    "genres": [
+      "Sci-Fi",
+      "Drama",
+      "Mystery"
+    ],
+    "status": "watching",
+    "rating": 9,
+    "createdAt": "2026-12-14T10:09:00.000Z",
+    "updatedAt": "2026-12-14T10:09:00.000Z"
+  },
+  {
+    "id": "b7814693-da00-4993-b952-fe71a130447a",
+    "title": "The Grand Budapest Hotel",
+    "type": "movie",
+    "year": 2014,
+    "genres": [
+      "Comedy",
+      "Adventure"
+    ],
+    "status": "done",
+    "rating": 8,
+    "createdAt": "2026-12-14T10:10:00.000Z",
+    "updatedAt": "2026-12-14T10:10:00.000Z"
+  },
+  {
+    "id": "eda7aef7-79cf-4deb-8dc6-1745dfb7cae7",
+    "title": "Stranger Things",
+    "type": "series",
+    "year": 2016,
+    "genres": [
+      "Sci-Fi",
+      "Horror",
+      "Drama"
+    ],
+    "status": "dropped",
+    "rating": 7,
+    "createdAt": "2026-12-14T10:11:00.000Z",
+    "updatedAt": "2026-12-14T10:11:00.000Z"
+  }
+]
