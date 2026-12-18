@@ -9,4 +9,8 @@ app.use(express.urlencoded({ extended: false, limit: '10kb' }))
 app.use(express.json({ limit: '10kb' }))
 app.use(express.static(path.join(__dirname, 'public'), { index: false }))
 
+app.use('/', require('./routes/pages.routes'))
+app.use('/shows', require('./routes/shows.routes'))
+app.use('/api', require('./routes/api.routes'))
+
 module.exports = app
