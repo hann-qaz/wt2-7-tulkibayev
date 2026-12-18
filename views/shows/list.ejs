@@ -18,9 +18,10 @@
         </select>
       </label>
     <% } %>
+    <input type="hidden" name="limit" value="<%= limit %>">
     <button class="button compact">Apply</button>
   </form>
-  <div class="row count"><span><%= items.length %> results</span><a href="/shows">Reset filters</a></div>
+  <div class="row count"><span><%= count %> <%= count === 1 ? 'result' : 'results' %></span><a href="/shows">Reset filters</a></div>
   <div class="cards">
     <% for (const show of items) { %>
       <article>
@@ -37,6 +38,13 @@
   </div>
   <% if (!items.length) { %>
     <p>No shows found. <a href="/shows">Clear filters</a></p>
+  <% } %>
+  <% if (pages > 1 || page > 1) { %>
+    <div class="paging">
+      <% if (page > 1) { %><a href="<%= link(page - 1) %>">← Previous</a><% } %>
+      <span>Page <%= page %> of <%= pages %></span>
+      <% if (page < pages) { %><a href="<%= link(page + 1) %>">Next →</a><% } %>
+    </div>
   <% } %>
 </section>
 <%- include('../partials/footer') %>

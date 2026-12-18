@@ -266,3 +266,6 @@ input[type=checkbox] { width: 16px; height: 16px; margin: 0; accent-color: var(-
   .filters label:first-child, .filters button { grid-column: 1 / -1; }
   .filters button { margin-top: 15px; }
 }
+.filters input[type=hidden] { display: none; }
+.paging { margin-top: 24px; display: flex; justify-content: center; gap: 24px; font-size: 14px; }
+.paging span { color: var(--muted); }

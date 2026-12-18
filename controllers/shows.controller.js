@@ -19,9 +19,26 @@ async function list(req, res) {
   if (typeof q !== 'string' || Object.keys(options).some(key => !options[key].includes(filters[key]))) {
     throw Object.assign(new Error('Invalid search, filter or sort value.'), { status: 400 })
   }
-  const items = await shows.list(filters)
+  const api = req.baseUrl === '/api'
+  const { page = '1', limit = '6' } = req.query
+  for (const value of [page, limit]) {
+    if (typeof value !== 'string' || !/^[1-9]\d*$/.test(value) || !Number.isSafeInteger(Number(value))) {
+      throw Object.assign(new Error('Use positive integers for page and limit.'), { status: 400 })
+    }
+  }
+  if (Number(limit) > 100) throw Object.assign(new Error('Limit cannot exceed 100.'), { status: 400 })
+
+  const matches = await shows.list(filters)
+  if (api && req.query.page === undefined && req.query.limit === undefined) return res.json(matches)
+  const start = (Number(page) - 1) * Number(limit)
+  const items = matches.slice(start, start + Number(limit))
   if (req.baseUrl === '/api') return res.json(items)
-  res.render('shows/list', { items, filters, options, message: req.query.msg === 'deleted' ? messages.deleted : '' })
+  const link = number => '/shows?' + new URLSearchParams({ ...filters, limit, page: number })
+  res.render('shows/list', {
+    items, filters, options, limit, page: Number(page), link,
+    count: matches.length, pages: Math.ceil(matches.length / Number(limit)),
+    message: req.query.msg === 'deleted' ? messages.deleted : ''
+  })
 }
 
 function details(req, res) {
