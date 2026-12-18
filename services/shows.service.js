@@ -45,4 +45,21 @@ function remove(id) {
   })
 }
 
-module.exports = { list: repository.all, find: repository.find, create, update, remove }
+async function list(filters) {
+  const { q, type, status, sort, order } = filters
+  const shows = await repository.all()
+  const search = q.trim().toLowerCase()
+  const matches = shows.filter(show =>
+    (!type || type === show.type) && (!status || status === show.status) &&
+    [show.title, ...show.genres].some(text => text.toLowerCase().includes(search)))
+
+  return matches.sort((a, b) => {
+    if (a[sort] == null || b[sort] == null) {
+      return Number(a[sort] == null) - Number(b[sort] == null)
+    }
+    const difference = sort === 'title' ? a.title.localeCompare(b.title, 'en') : a[sort] - b[sort]
+    return order === 'desc' ? -difference : difference
+  })
+}
+
+module.exports = { list, find: repository.find, create, update, remove }

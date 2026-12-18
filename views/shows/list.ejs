@@ -5,6 +5,22 @@
     <a class="button compact" href="/shows/new">+ Add Show</a>
   </div>
   <% if (message) { %><p role="status"><%= message %></p><% } %>
+  <form class="filters" method="get" action="/shows">
+    <label>Search
+      <input type="search" name="q" value="<%= filters.q %>" placeholder="Title or genre">
+    </label>
+    <% for (const [key, choices] of Object.entries(options)) { %>
+      <label><%= key === 'sort' ? 'Sort by' : key %>
+        <select name="<%= key %>">
+          <% for (const choice of choices) { %>
+            <option value="<%= choice %>" <% if (filters[key] === choice) { %>selected<% } %>><%= choice || 'All' %></option>
+          <% } %>
+        </select>
+      </label>
+    <% } %>
+    <button class="button compact">Apply</button>
+  </form>
+  <div class="row count"><span><%= items.length %> results</span><a href="/shows">Reset filters</a></div>
   <div class="cards">
     <% for (const show of items) { %>
       <article>

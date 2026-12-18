@@ -8,9 +8,20 @@ const messages = {
 }
 
 async function list(req, res) {
-  const items = await shows.list()
+  const { q = '', type = '', status = '', sort = 'title', order = 'asc' } = req.query
+  const filters = { q, type, status, sort, order }
+  const options = {
+    type: ['', ...schema.type.options],
+    status: ['', ...schema.status.options],
+    sort: ['title', 'year', 'rating'],
+    order: ['asc', 'desc']
+  }
+  if (typeof q !== 'string' || Object.keys(options).some(key => !options[key].includes(filters[key]))) {
+    throw Object.assign(new Error('Invalid search, filter or sort value.'), { status: 400 })
+  }
+  const items = await shows.list(filters)
   if (req.baseUrl === '/api') return res.json(items)
-  res.render('shows/list', { items, message: req.query.msg === 'deleted' ? messages.deleted : '' })
+  res.render('shows/list', { items, filters, options, message: req.query.msg === 'deleted' ? messages.deleted : '' })
 }
 
 function details(req, res) {
