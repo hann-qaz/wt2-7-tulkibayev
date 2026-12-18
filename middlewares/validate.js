@@ -49,7 +49,7 @@ function validate(schema) {
 
       const size = rule.type === 'string' ? text.length : value
       if (!errors[name] && (size < rule.min || size > rule.max)) {
-        errors[name] = rule.type === 'string' ? 'Use 1 to 200 characters.' :
+        errors[name] = rule.type === 'string' ? `Use ${rule.min} to ${rule.max} characters.` :
           `Enter a value from ${rule.min} to ${rule.max}.`
       }
       values[name] = value

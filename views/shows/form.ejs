@@ -9,7 +9,7 @@
   </div>
   <% if (Object.keys(errors).length) { %><p role="alert">Check the highlighted fields.</p><% } %>
   <label>Title
-    <input name="title" required maxlength="200" pattern=".*\S.*" value="<%= values.title ?? '' %>">
+    <input name="title" required maxlength="<%= schema.title.max %>" pattern=".*\S.*" value="<%= values.title ?? '' %>">
     <% if (errors.title) { %><small><%= errors.title %></small><% } %>
   </label>
   <div class="pair">
@@ -29,7 +29,7 @@
       <% if (errors.year) { %><small><%= errors.year %></small><% } %>
     </label>
     <label>Rating (optional)
-      <input name="rating" type="number" min="1" max="10" step="any" value="<%= values.rating ?? '' %>">
+      <input name="rating" type="number" min="<%= schema.rating.min %>" max="<%= schema.rating.max %>" step="any" value="<%= values.rating ?? '' %>">
       <% if (errors.rating) { %><small><%= errors.rating %></small><% } %>
     </label>
   </div>

@@ -42,7 +42,7 @@
   <% if (pages > 1 || page > 1) { %>
     <div class="paging">
       <% if (page > 1) { %><a href="<%= link(page - 1) %>">← Previous</a><% } %>
-      <span>Page <%= page %> of <%= pages %></span>
+      <% if (page <= pages) { %><span>Page <%= page %> of <%= pages %></span><% } %>
       <% if (page < pages) { %><a href="<%= link(page + 1) %>">Next →</a><% } %>
     </div>
   <% } %>

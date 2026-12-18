@@ -32,7 +32,7 @@ async function list(req, res) {
   if (api && req.query.page === undefined && req.query.limit === undefined) return res.json(matches)
   const start = (Number(page) - 1) * Number(limit)
   const items = matches.slice(start, start + Number(limit))
-  if (req.baseUrl === '/api') return res.json(items)
+  if (api) return res.json(items)
   const link = number => '/shows?' + new URLSearchParams({ ...filters, limit, page: number })
   res.render('shows/list', {
     items, filters, options, limit, page: Number(page), link,
