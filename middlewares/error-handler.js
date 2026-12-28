@@ -9,6 +9,7 @@ function errorHandler(err, req, res, next) {
   const errors = {
     '23505': [409, conflict ? 'This show is already on your list.' : 'This entry already exists.'],
     '23503': deleting ? [409, 'This show has reviews.'] : [400, 'Unknown reference.'],
+    '23001': [409, 'This show has reviews.'],
     '23514': [400, 'Value outside the allowed range.'],
     '22P02': [400, 'Invalid id.']
   }

@@ -1,20 +1,18 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const fs = require('node:fs/promises')
-const os = require('node:os')
+const db = require('./database')
 const path = require('node:path')
 const { spawn } = require('node:child_process')
 const { once } = require('node:events')
 
-test('HTTP routes and JSON history in a temporary directory', async t => {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'reeltime-'))
-  const file = path.join(dir, 'history.json')
+test('HTTP routes and PostgreSQL history', async t => {
+  await db.setup()
   let child
   let base
   let log = ''
 
   async function start() {
-    child = spawn(process.execPath, [path.join(__dirname, '../server.js')], { env: { ...process.env, DATA_DIR: dir, PORT: '0' } })
+    child = spawn(process.execPath, [path.join(__dirname, '../server.js')], { env: { ...process.env, PORT: '0' } })
     child.stdout.on('data', chunk => { log += chunk })
     const [message] = await once(child.stdout, 'data')
     base = message.toString().trim().split(' ').pop()
@@ -29,9 +27,8 @@ test('HTTP routes and JSON history in a temporary directory', async t => {
 
   t.after(async () => {
     await stop()
-    await fs.rm(dir, { recursive: true, force: true })
+    await db.close()
   })
-  await fs.writeFile(path.join(dir, 'shows.json'), '[]')
   await start()
 
   async function request(route, status, method = 'GET', body) {
@@ -119,15 +116,5 @@ test('HTTP routes and JSON history in a temporary directory', async t => {
     assert.ok(lines[1].startsWith(rows[0].id))
     assert.equal(await (await request(history, 204, 'DELETE')).text(), '')
     assert.deepEqual(await (await request(history, 200)).json(), [])
-  })
-
-  await t.test('damaged history is kept intact and the queue recovers', async () => {
-    await fs.writeFile(file, '{broken')
-    assert.deepEqual(await (await request(api, 500)).json(), { error: 'Internal server error' })
-    assert.equal(await fs.readFile(file, 'utf8'), '{broken')
-    await fs.writeFile(file, '[{"id":"1","createdAt":"today","input":{},"result":{}}]')
-    await request(history, 500)
-    await fs.writeFile(file, '[]')
-    await request(api, 200)
   })
 })

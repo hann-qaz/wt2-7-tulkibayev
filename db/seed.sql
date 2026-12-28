@@ -65,5 +65,8 @@ INSERT INTO reviews (show_id, author, score, text) VALUES
   ('0ed571dd-9e6a-4902-9bce-93c301899175', 'Mira', 9, 'The timeline takes some patience.');
 
 INSERT INTO calculations (input, result) VALUES
-  ('{"episodes": 10, "episodeLength": 45, "hoursPerDay": 2, "startDate": "2026-12-14"}', '{"totalWatchTime": "7:30", "daysNeeded": 4, "finishDate": "2026-12-17", "category": "week"}');
-
+  ('{"episodes": 10, "episodeLength": 45, "hoursPerDay": 2, "startDate": "2026-12-14"}', '{"totalWatchTime": "7:30", "daysNeeded": 4, "finishDate": "2026-12-17", "category": "week"}'),
+  ('{"episodes":4,"episodeLength":45,"hoursPerDay":2,"startDate":"2026-12-14"}', '{"totalWatchTime":"3:00","daysNeeded":2,"finishDate":"2026-12-15","category":"weekend"}'),
+  ('{"episodes":8,"episodeLength":45,"hoursPerDay":2,"startDate":"2026-12-14"}', '{"totalWatchTime":"6:00","daysNeeded":3,"finishDate":"2026-12-16","category":"week"}'),
+  ('{"episodes":12,"episodeLength":45,"hoursPerDay":2,"startDate":"2026-12-14"}', '{"totalWatchTime":"9:00","daysNeeded":5,"finishDate":"2026-12-18","category":"week"}'),
+  ('{"episodes":24,"episodeLength":45,"hoursPerDay":2,"startDate":"2026-12-14"}', '{"totalWatchTime":"18:00","daysNeeded":9,"finishDate":"2026-12-22","category":"long run"}');
