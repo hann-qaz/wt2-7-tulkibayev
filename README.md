@@ -1,7 +1,7 @@
 # ReelTime
 
-Tulkibayev Amirkhan, 250637  
-Web Technologies 2 (Back End), Assignment 3  
+Tulkibayev Amirkhan, 250637<br>
+Web Technologies 2 (Back End), Assignment 3<br>
 Variant 7. Movie and TV Watchlist
 
 ReelTime tracks movies and series, stores reviews and calculates how many days a series takes to finish. The watchlist rating belongs to the viewer. The report uses scores from reviews.
