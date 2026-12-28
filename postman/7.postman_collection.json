@@ -1,0 +1,486 @@
+{
+  "info": {
+    "name": "Variant 7 ReelTime",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Search series",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/shows?q=Dark&type=series&sort=year&order=desc&page=1&limit=5"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200))",
+              "const payload = pm.response.json()",
+              "pm.test('Response shape', () => {",
+              "  pm.expect(payload.data).to.be.an('array')",
+              "  pm.expect(payload.meta).to.have.keys('page', 'limit', 'total')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create Moon",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/shows",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Moon\",\n  \"type\": \"movie\",\n  \"year\": 2009,\n  \"status\": \"plan\",\n  \"genres\": [\n    \"Drama\"\n  ],\n  \"rating\": 8\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 201', () => pm.response.to.have.status(201))",
+              "const payload = pm.response.json()",
+              "pm.test('Response shape', () => {",
+              "  pm.expect(payload).to.include.keys('id', 'title', 'genres', 'reviews')",
+              "  pm.expect(pm.response.headers.get('Location')).to.equal('/api/shows/' + payload.id)",
+              "})",
+              "pm.collectionVariables.set('showId', payload.id)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get Moon",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/shows/{{showId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200))",
+              "const payload = pm.response.json()",
+              "pm.test('Response shape', () => {",
+              "  pm.expect(payload).to.include.keys('id', 'title', 'genres', 'reviews')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Duplicate show",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/shows",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Moon\",\n  \"type\": \"movie\",\n  \"year\": 2009,\n  \"status\": \"plan\",\n  \"genres\": [\n    \"Drama\"\n  ],\n  \"rating\": 8\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 409', () => pm.response.to.have.status(409))",
+              "const payload = pm.response.json()",
+              "pm.test('Response shape', () => {",
+              "  pm.expect(payload.error).to.be.a('string')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Finish Moon",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/shows/{{showId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Moon\",\n  \"type\": \"movie\",\n  \"year\": 2009,\n  \"status\": \"done\",\n  \"genres\": [\n    \"Drama\"\n  ],\n  \"rating\": 8\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200))",
+              "const payload = pm.response.json()",
+              "pm.test('Response shape', () => {",
+              "  pm.expect(payload).to.include.keys('id', 'title', 'genres', 'reviews')",
+              "  pm.expect(payload.status).to.equal('done')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete Moon",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/shows/{{showId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 204', () => pm.response.to.have.status(204))",
+              "pm.test('Response shape', () => {",
+              "  pm.expect(pm.response.text()).to.equal('')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Deleted show",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/shows/{{showId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 404', () => pm.response.to.have.status(404))",
+              "const payload = pm.response.json()",
+              "pm.test('Response shape', () => {",
+              "  pm.expect(payload.error).to.be.a('string')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Add review",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/shows/0ed571dd-9e6a-4902-9bce-93c301899175/reviews",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"author\": \"Reader {{$guid}}\",\n  \"score\": 9,\n  \"text\": \"I liked the ending.\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 201', () => pm.response.to.have.status(201))",
+              "const payload = pm.response.json()",
+              "pm.test('Response shape', () => {",
+              "  pm.expect(payload).to.include.keys('author', 'score', 'text', 'show_id')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List reviews",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/shows/0ed571dd-9e6a-4902-9bce-93c301899175/reviews"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200))",
+              "const payload = pm.response.json()",
+              "pm.test('Response shape', () => {",
+              "  pm.expect(payload).to.be.an('array').that.is.not.empty",
+              "  pm.expect(payload[0]).to.have.property('score')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete reviewed show",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/shows/0ed571dd-9e6a-4902-9bce-93c301899175"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 409', () => pm.response.to.have.status(409))",
+              "const payload = pm.response.json()",
+              "pm.test('Response shape', () => {",
+              "  pm.expect(payload.error).to.be.a('string')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Average ratings",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/reports/ratings"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200))",
+              "const payload = pm.response.json()",
+              "pm.test('Response shape', () => {",
+              "  pm.expect(payload[0]).to.include.keys('title', 'reviews', 'average')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Find Dark",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/external/tvmaze?q=Dark"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200))",
+              "const payload = pm.response.json()",
+              "pm.test('Response shape', () => {",
+              "  pm.expect(payload).to.have.keys('title', 'poster', 'premiereYear', 'genres', 'episodeCount')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Show with TVMaze data",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/shows/0ed571dd-9e6a-4902-9bce-93c301899175?include=external"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200))",
+              "const payload = pm.response.json()",
+              "pm.test('Response shape', () => {",
+              "  pm.expect(payload.external.episodeCount).to.be.a('number')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing fields",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/shows",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 400', () => pm.response.to.have.status(400))",
+              "const payload = pm.response.json()",
+              "pm.test('Response shape', () => {",
+              "  pm.expect(payload.error).to.be.a('string')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid UUID",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/shows/bad"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 400', () => pm.response.to.have.status(400))",
+              "const payload = pm.response.json()",
+              "pm.test('Response shape', () => {",
+              "  pm.expect(payload.error).to.be.a('string')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid page size",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/shows?limit=51"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 400', () => pm.response.to.have.status(400))",
+              "const payload = pm.response.json()",
+              "pm.test('Response shape', () => {",
+              "  pm.expect(payload.error).to.be.a('string')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid range",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/reports/ratings?from=2026-03-01&to=2026-02-01"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 400', () => pm.response.to.have.status(400))",
+              "const payload = pm.response.json()",
+              "pm.test('Response shape', () => {",
+              "  pm.expect(payload.error).to.be.a('string')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Blank search",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/external/tvmaze?q="
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 400', () => pm.response.to.have.status(400))",
+              "const payload = pm.response.json()",
+              "pm.test('Response shape', () => {",
+              "  pm.expect(payload.error).to.be.a('string')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unavailable TVMaze",
+      "request": {
+        "method": "GET",
+        "url": "{{failureUrl}}/api/external/tvmaze?q=Dark"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 502', () => pm.response.to.have.status(502))",
+              "const payload = pm.response.json()",
+              "pm.test('Response shape', () => {",
+              "  pm.expect(payload.error).to.be.a('string')",
+              "})"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "showId",
+      "value": ""
+    }
+  ]
+}
