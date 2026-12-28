@@ -12,6 +12,19 @@
     <div><dt>Genres</dt><dd><%= show.genres.join(', ') %></dd></div>
     <div><dt>Rating</dt><dd class="score"><%= show.rating == null ? 'Unrated' : '★ ' + show.rating + '/10' %></dd></div>
   </dl>
+  <% if (show.external) { %>
+    <h2>TVMaze</h2>
+    <p><%= show.external.title %> · <%= show.external.premiereYear %> · <%= show.external.episodeCount %> episodes</p>
+    <p><%= show.external.genres.join(', ') %></p>
+  <% } else if (show.type === 'series') { %>
+    <a href="?include=external">Show TVMaze details</a>
+  <% } %>
+  <% if (show.reviews.length) { %>
+    <h2>Reviews</h2>
+    <% for (const review of show.reviews) { %>
+      <p><strong><%= review.author %> · <%= review.score %>/10</strong> <%= review.text %></p>
+    <% } %>
+  <% } %>
   <div class="actions">
     <a class="button" href="/shows/<%= show.id %>/edit">Edit</a>
     <form action="/shows/<%= show.id %>/delete" method="post" class="delete">

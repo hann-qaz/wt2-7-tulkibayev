@@ -1,3 +1,4 @@
+const tvmaze = require('../services/tvmaze.client')
 const shows = require('../services/shows.service')
 const schema = require('../lib/show-schema')
 
@@ -26,22 +27,23 @@ async function list(req, res) {
       throw Object.assign(new Error('Use positive integers for page and limit.'), { status: 400 })
     }
   }
-  if (Number(limit) > 100) throw Object.assign(new Error('Limit cannot exceed 100.'), { status: 400 })
+  if (Number(limit) > 50) throw Object.assign(new Error('Limit cannot exceed 50.'), { status: 400 })
 
-  const matches = await shows.list(filters)
-  if (api && req.query.page === undefined && req.query.limit === undefined) return res.json(matches)
-  const start = (Number(page) - 1) * Number(limit)
-  const items = matches.slice(start, start + Number(limit))
-  if (api) return res.json(items)
+  const result = await shows.list(filters, Number(page), Number(limit))
+  if (api) return res.json(result)
+  const items = result.data
   const link = number => '/shows?' + new URLSearchParams({ ...filters, limit, page: number })
   res.render('shows/list', {
     items, filters, options, limit, page: Number(page), link,
-    count: matches.length, pages: Math.ceil(matches.length / Number(limit)),
+    count: result.meta.total, pages: Math.ceil(result.meta.total / Number(limit)),
     message: req.query.msg === 'deleted' ? messages.deleted : ''
   })
 }
 
-function details(req, res) {
+async function details(req, res) {
+  if (req.query.include === 'external') {
+    req.item.external = await tvmaze.search(req.item.title)
+  }
   if (req.baseUrl === '/api') return res.json(req.item)
   const msg = req.query.msg
   const message = msg === 'created' || msg === 'updated' ? messages[msg] : ''
@@ -54,18 +56,21 @@ function form(req, res) {
 
 async function create(req, res) {
   const item = await shows.create(req.validated)
+  if (req.baseUrl === '/api') return res.location('/api/shows/' + item.id).status(201).json(item)
   res.redirect(303, '/shows/' + item.id + '?msg=created')
 }
 
 async function update(req, res) {
   const item = await shows.update(req.item.id, req.validated)
   if (!item) throw Object.assign(new Error('Show not found'), { status: 404 })
+  if (req.baseUrl === '/api') return res.json(item)
   res.redirect(303, '/shows/' + item.id + '?msg=updated')
 }
 
 async function remove(req, res) {
   const removed = await shows.remove(req.item.id)
   if (!removed) throw Object.assign(new Error('Show not found'), { status: 404 })
+  if (req.baseUrl === '/api') return res.status(204).end()
   res.redirect(303, '/shows?msg=deleted')
 }
 
