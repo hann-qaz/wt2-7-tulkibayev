@@ -4,7 +4,20 @@ const schema = require('../lib/show-schema')
 function errorHandler(err, req, res, next) {
   if (res.headersSent) return next(err)
   if (err.type) logger(req, res, () => {})
-  const conflict = err.code === 'DUPLICATE_SHOW'
+  const conflict = err.constraint === 'unique_show'
+  const deleting = req.method === 'DELETE' || req.path.endsWith('/delete')
+  const errors = {
+    '23505': [409, conflict ? 'This show is already on your list.' : 'This entry already exists.'],
+    '23503': deleting ? [409, 'This show has reviews.'] : [400, 'Unknown reference.'],
+    '23514': [400, 'Value outside the allowed range.'],
+    '22P02': [400, 'Invalid id.']
+  }
+  if (errors[err.code]) {
+    console.error(err.message)
+    const [status, message] = errors[err.code]
+    err = { status, message }
+  }
+  if (err.type === 'entity.parse.failed') err = { status: 400, message: 'Invalid JSON' }
   const status = conflict ? 409 : err.status || 500
   const message = status === 500 ? 'Internal server error' : err.message
   if (status === 500) console.error(err.stack)
