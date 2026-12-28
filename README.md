@@ -1,175 +1,176 @@
 # ReelTime
 
-## Project description
+Tulkibayev Amirkhan, 250637  
+Web Technologies 2 (Back End), Assignment 3  
+Variant 7. Movie and TV Watchlist
 
-ReelTime is a watchlist for movies and TV series. It also includes the binge time calculator from Assignment 1. The server renders pages with EJS and stores records in JSON files.
+ReelTime tracks movies and series, stores reviews and calculates how many days a series takes to finish. The watchlist rating belongs to the viewer. The report uses scores from reviews.
 
-## Student information
+## Setup
 
-| Field | Value |
-| --- | --- |
-| Student | Tulkibayev Amirkhan |
-| Student ID | 250637 |
-| Course | Web Technologies 2 (Back End) |
-| Assignment | 2. Web Application Architecture with Express |
-| Variant | 7. Movie and TV Watchlist |
-
-## Technologies
-
-Node.js 24, npm, Express 5, EJS, HTML, CSS and JavaScript. The project uses CommonJS modules. Supertest is a development dependency for HTTP tests.
-
-## Installation and running
+Use Node.js 24 or newer, npm and PostgreSQL 14 or newer. Start PostgreSQL first. The database role needs permission to create tables and schemas.
 
 ```sh
 git clone https://github.com/hann-qaz/wt2-7-tulkibayev.git
 cd wt2-7-tulkibayev
 npm install
+createdb reeltime
+cp .env.example .env
+```
+
+Set DATABASE_URL in .env to the connection string for the empty reeltime database. The example uses a sample username and password. PORT defaults to 3000. TVMAZE_URL is https://api.tvmaze.com and needs no key.
+
+```sh
+npm run db:setup
 npm test
 npm start
 ```
 
-Open [ReelTime](http://localhost:3000) and select **Open watchlist**. The project includes 12 shows. For development, `npm run dev` restarts the server when a source file changes.
+Run setup once per empty database. It runs db/schema.sql and db/seed.sql in one transaction. The seed includes 12 shows, their genres, five reviews and five calculations. Tests create and remove separate schemas.
 
-## Environment variables
+Open [the watchlist](http://localhost:3000/shows). Use Add Show to create an entry. Open a title to edit it or read reviews. The [calculator](http://localhost:3000/calculator) saves results in [history](http://localhost:3000/history).
 
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| `PORT` | `3000` | HTTP port |
-| `DATA_DIR` | `data` in the project | Folder containing `shows.json` and the calculation history |
+## Database
 
-Both settings are optional. Example values are in `.env.example`. The app reads variables from the process environment. On macOS and Linux, `PORT=4000 npm start` runs the server on port 4000.
+I used pg because the joins, parameters and transaction steps are easy to see in SQL. Express and EJS share the same repositories with the JSON routes. The application uses one pool and closes it on SIGINT or SIGTERM.
 
-## Project structure
-
-| Location | Responsibility |
-| --- | --- |
-| `app.js` | Configures and exports the Express app |
-| `server.js` | Starts the HTTP server |
-| `routes/` | Connects paths and methods to middleware and controllers |
-| `controllers/` | Reads requests and sends pages, redirects or JSON |
-| `services/` | Checks duplicates, filters and sorts shows, runs the calculator |
-| `models/` | Reads and writes JSON files |
-| `middlewares/` | Logs requests, checks forms, finds shows by ID and handles errors |
-| `views/` | EJS pages with a shared header and footer |
-| `public/` | Styles, illustration and browser form checks |
-| `lib/` | Show schema and the original calculator and input checks |
-| `data/` | Watchlist, sample calculation and local history |
-| `tests/` | Calculator, validation, API and browser route tests |
-
-## Features
-
-Add a movie or series, open its details, edit its status or rating and delete it after confirmation. Each record has a UUID and creation and update timestamps. Changes are saved in `data/shows.json`.
-
-The calculator accepts the number of episodes, episode length in minutes, hours per day and a start date. Ten episodes of 45 minutes take 7 hours and 30 minutes. At two hours per day the show takes four days, counting the start date. Successful calculations are saved in `data/history.json`. The server creates the history file on first use.
-
-## Page routes
-
-| Method | Path | Result |
-| --- | --- | --- |
-| GET | `/` | Home |
-| GET | `/shows` | Watchlist with filters and pagination |
-| GET | `/shows/new` | Empty form |
-| POST | `/shows` | Create and redirect to details |
-| GET | `/shows/:id` | Show details |
-| GET | `/shows/:id/edit` | Filled form |
-| POST | `/shows/:id` | Update and redirect to details |
-| POST | `/shows/:id/delete` | Delete and redirect to the list |
-| GET | `/calculator` | Calculator form or result for a query |
-| POST | `/calculate` | Calculate from form fields |
-| GET | `/history` | Last 10 calculations |
-| GET | `/about` | Project and student details |
-
-Successful watchlist changes return HTTP 303. The next page displays a confirmation message.
-
-## API endpoints
-
-| Method | Path | Result |
-| --- | --- | --- |
-| GET | `/api/shows` | JSON array of matching shows |
-| GET | `/api/shows/:id` | One show as JSON |
-| GET | `/api/calculate` | Input, result and calculation time |
-| GET | `/api/history` | Newest calculations first, default 20, limit 1 to 100 |
-| GET | `/api/history.csv` | All calculations as a CSV download |
-| DELETE | `/api/history` | Clear calculator history and return 204 |
-
-## Search, filters and sorting
-
-Both watchlist routes accept the same query parameters.
-
-| Parameter | Accepted values |
-| --- | --- |
-| `q` | Part of a title or genre, ignoring case |
-| `type` | `movie` or `series` |
-| `status` | `plan`, `watching`, `done` or `dropped` |
-| `sort` | `title` (default), `year` or `rating` |
-| `order` | `asc` (default) or `desc` |
-| `page` | Positive integer, starting at 1 |
-| `limit` | 1 to 100, default 6 when paginating |
-
-The list shows six cards per page by default. Previous and Next keep the filters. The API returns all matches unless `page` or `limit` is supplied. Unrated shows appear last when sorting by rating.
-
-```sh
-curl 'http://localhost:3000/api/shows?q=Drama&type=series&sort=rating&order=desc'
-curl 'http://localhost:3000/api/shows?status=done&page=1&limit=2'
-curl 'http://localhost:3000/api/calculate?episodes=10&episodeLength=45&hoursPerDay=2&startDate=2026-12-14'
+```mermaid
+erDiagram
+    shows ||--|{ show_genres : has
+    genres ||--o{ show_genres : classifies
+    shows ||--o{ reviews : receives
+    shows {
+        uuid id PK
+        text title
+        text type
+        integer year
+        text status
+        float8 rating
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    genres {
+        uuid id PK
+        text name UK
+        timestamptz created_at
+    }
+    show_genres {
+        uuid id PK
+        uuid show_id FK
+        uuid genre_id FK
+        timestamptz created_at
+    }
+    reviews {
+        uuid id PK
+        uuid show_id FK
+        text author
+        integer score
+        text text
+        timestamptz created_at
+    }
+    calculations {
+        uuid id PK
+        jsonb input
+        jsonb result
+        timestamptz created_at
+    }
 ```
 
-## Business rule
+Shows and genres have a many to many relationship through show_genres. Each pair is unique. One show can have many reviews. Each author can review a show once. Calculations are independent because the calculator also works without a saved show.
 
-A title, type and release year must form a unique combination. The service ignores letter case and extra spaces in the title. Adding `DARK` as a 2017 series when `Dark` already exists returns 409 with a message on the form. Editing that same record is allowed.
+| Foreign key | ON DELETE | Reason |
+| --- | --- | --- |
+| show_genres.show_id | CASCADE | A link has no purpose after its show is deleted. |
+| show_genres.genre_id | RESTRICT | A genre in use must stay on its shows. |
+| reviews.show_id | RESTRICT | Deleting a show must preserve its reviews. |
 
-## Validation
+The unique show index compares title, type and year and ignores case and extra spaces in titles. The two composite unique indexes start with show_id. A separate index covers genre_id. The title index supports title ordering. A substring search can still scan rows.
 
-The title must contain 1 to 200 characters after trimming. The year must be a whole number from 1888 through next year. Type and status use the options above. Select at least one genre or enter custom genres separated by commas. Rating is optional and accepts numbers from 1 to 10.
+## JSON API
 
-Invalid input returns 400 with all field errors and the submitted values. Missing shows return 404. Unexpected server errors return a generic 500 response. EJS escapes user input before displaying it.
+| Method | Path | Success | Errors |
+| --- | --- | --- | --- |
+| GET | /api/shows | 200 data and meta | 400 |
+| GET | /api/shows/:id | 200 show with genres and reviews | 400, 404 |
+| POST | /api/shows | 201 show and Location header | 400, 409 |
+| PUT | /api/shows/:id | 200 updated show | 400, 404, 409 |
+| DELETE | /api/shows/:id | 204 empty body | 400, 404, 409 |
+| GET | /api/shows/:id/reviews | 200 review array | 400, 404 |
+| POST | /api/shows/:id/reviews | 201 review | 400, 404, 409 |
+| GET | /api/reports/ratings | 200 average scores | 400 |
+| GET | /api/external/tvmaze?q=Dark | 200 series details | 400, 404, 502, 504 |
 
-## Testing
+[Example search](http://localhost:3000/api/shows?q=Drama&type=series&sort=year&order=desc&page=1&limit=5) searches titles and genres. Filters are type and status. Sort accepts title, year or rating. Order accepts asc or desc. Defaults are title, asc, page 1 and limit 6. The maximum limit is 50. The response contains data and meta with page, limit and total.
 
-`npm test` uses `node:test` and Supertest. The tests run against temporary data. They cover the original calculator, CRUD operations, validation, duplicate requests, sorting, pagination, HTML escaping, errors and persistence after a restart.
+POST and PUT accept the same fields. Type is movie or series. Status is plan, watching, done or dropped. At least one genre is required. Rating is optional and ranges from 1 to 10.
 
-To reproduce a form error without browser validation, send this request.
-
-```sh
-curl -i -d 'title=Moon&type=movie&year=1850&status=plan&genres=Drama' http://localhost:3000/shows
+```json
+{
+  "title": "Moon",
+  "type": "movie",
+  "year": 2009,
+  "genres": ["Drama", "Sci-Fi"],
+  "status": "done",
+  "rating": 8
+}
 ```
 
-## Decisions
+A review needs an author, an integer score from 1 to 10 and text.
 
-Express setup is separate from the server so tests can import the app directly. The HTML pages and API use the same controllers and services to keep their results consistent. Each repository queues writes so simultaneous updates cannot overwrite each other. The duplicate check runs inside that queue. A 303 redirect after a successful watchlist change lets the browser refresh the result without repeating the form submission.
+```json
+{ "author": "Dana", "score": 9, "text": "The ending surprised me." }
+```
+
+The controller returns JSON for API routes and renders pages or redirects for forms. Both use validate(schema). The details query in models/shows.repository.js joins genre links, genres and reviews in one query. DISTINCT removes repeated values from the join. LEFT JOIN keeps shows without reviews. An invalid UUID returns 400. A valid UUID with no match returns 404.
+
+The calculator also supports GET /api/calculate with episodes, episodeLength, hoursPerDay and startDate. GET /api/history lists calculations, GET /api/history.csv exports them and DELETE /api/history clears them.
+
+## Transaction
+
+Creating or editing a show uses one connection. BEGIN starts the transaction. The repository saves the show, replaces its links and adds any new genres. COMMIT saves all changes. An error runs ROLLBACK.
+
+For a rollback example, send the Moon request with a genre of 81 characters. The database allows 80. The show insert succeeds first, then the genre constraint fails. The API returns 400 and a search for Moon finds no new row. The automated test also checks that a failed edit keeps the original title and links.
+
+## Ratings report
+
+[Ratings](http://localhost:3000/api/reports/ratings) lists shows with reviews, highest average first. Optional from and to dates use YYYY-MM-DD. Both dates are inclusive. The parameters are null when omitted.
+
+```sql
+SELECT s.id, s.title, count(r.id)::int AS reviews,
+       round(avg(r.score), 2)::float AS average
+FROM shows s JOIN reviews r ON r.show_id = s.id
+WHERE ($1::date IS NULL OR r.created_at >= $1::date)
+  AND ($2::date IS NULL OR r.created_at < $2::date + 1)
+GROUP BY s.id, s.title
+ORDER BY average DESC, s.title;
+```
+
+## TVMaze
+
+[Dark with external data](http://localhost:3000/api/shows/0ed571dd-9e6a-4902-9bce-93c301899175?include=external) adds an external object without changing the saved show. The server requests embedded episodes from TVMaze. It returns title, poster URL, premiereYear, genres and episodeCount. The server extracts the year and counts the episodes.
+
+Successful responses stay in memory for ten minutes. Open the same link twice after starting the server. Only the first request logs “Request to TVMaze”. An empty query returns 400, a missing series returns 404, an upstream failure or invalid JSON returns 502 and a five second timeout returns 504.
+
+## Postman
+
+Import [the collection](postman/7.postman_collection.json) and [the environment](postman/7.postman_environment.json). Select ReelTime local. Keep the main server running and start a second instance in another terminal for the 502 test.
+
+```sh
+PORT=3101 TVMAZE_URL=http://127.0.0.1:1 npm start
+```
+
+Run the collection in order on the seeded database with internet access. baseUrl uses port 3000. failureUrl uses port 3101. The collection saves showId after creating Moon, reads it, updates it and deletes it. Each run adds one review to Dark. The 19 requests include 38 status and response checks.
 
 ## Screenshots
 
-### Home
+### Watchlist
 
-![ReelTime home](screenshots/a2/home.jpg)
+![Watchlist with filters](screenshots/a3/watchlist.png)
 
-### Filtered watchlist
+### Reviews
 
-![Drama series sorted by rating](screenshots/a2/shows.jpg)
+![Interstellar and its two reviews](screenshots/a3/reviews.png)
 
-### Show details
+### TVMaze details
 
-![Dark and its genres, status and rating](screenshots/a2/details.jpg)
-
-### Form errors
-
-![Invalid year and rating with missing genres](screenshots/a2/error.jpg)
-
-### Missing show
-
-![HTTP 404 for an unknown show](screenshots/a2/missing.jpg)
-
-### Escaping test
-
-The test title `<script>alert(1)</script>` appeared as text. The browser displayed no alert.
-
-![Escaped title on the details page](screenshots/a2/xss.jpg)
-
-### Calculator
-
-![Binge time calculator](screenshots/a2/calculator.jpg)
-
-### Postman
-
-![Postman response for Interstellar](screenshots/a2/postman.jpg)
+![Dark with its episode count and review](screenshots/a3/dark.png)
